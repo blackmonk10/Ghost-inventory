@@ -35,6 +35,8 @@ abstract class AuthService {
     required String password,
   });
 
+  Future<AppUser?> signInWithGitHub();
+
   Future<void> sendPasswordReset(String email);
 
   Future<void> updatePassword(String newPassword);
@@ -98,6 +100,20 @@ class SupabaseAuthService implements AuthService {
         emailRedirectTo: AppConfig.authRedirectUrl,
       );
       return _appUserFromSupabase(response.session?.user);
+    } on AuthException catch (error) {
+      throw IntegrationException(error.message);
+    }
+  }
+
+  @override
+  Future<AppUser?> signInWithGitHub() async {
+    try {
+      await _client.auth.signInWithOAuth(
+        OAuthProvider.github,
+        redirectTo: AppConfig.authRedirectUrl,
+      );
+      // Note: OAuth flow completes when auth state changes
+      return _appUserFromSupabase(_client.auth.currentUser);
     } on AuthException catch (error) {
       throw IntegrationException(error.message);
     }
@@ -171,6 +187,11 @@ class UnavailableAuthService implements AuthService {
     required String email,
     required String password,
   }) async {
+    throw _error;
+  }
+
+  @override
+  Future<AppUser?> signInWithGitHub() async {
     throw _error;
   }
 

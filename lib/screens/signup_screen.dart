@@ -87,6 +87,33 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
+  Future<void> _signUpWithGitHub() async {
+    setState(() => _isSubmitting = true);
+
+    try {
+      await context.read<AuthService>().signInWithGitHub();
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_friendlyError(error)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -241,6 +268,18 @@ class _SignupScreenState extends State<SignupScreen> {
                       label: const Text('Create account'),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  _DividerWithText(),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: OutlinedButton.icon(
+                      onPressed: _isSubmitting ? null : _signUpWithGitHub,
+                      icon: const Icon(Icons.code),
+                      label: const Text('Sign up with GitHub'),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -355,6 +394,39 @@ String? _passwordValidator(String? value) {
   }
 
   return null;
+}
+
+class _DividerWithText extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(
+          child: Divider(
+            color: AppTheme.border,
+            height: 1,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            'OR',
+            style: TextStyle(
+              color: AppTheme.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const Expanded(
+          child: Divider(
+            color: AppTheme.border,
+            height: 1,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 String _friendlyError(Object error) {
