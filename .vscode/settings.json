@@ -1,0 +1,13 @@
+{
+  "deno.enable": true,
+  "deno.lint": true,
+  "deno.unstable": true,
+  "deno.suggest.imports.autoDiscover": true,
+  "deno.importMap": "./supabase/functions/deno.json",
+  "[typescript]": {
+    "defaultFormatter": "denoland.vscode-deno",
+    "editor.formatOnSave": true
+  },
+  "deno.suggest.completions.autoImports": true
+}
+

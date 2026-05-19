@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Ghost Inventory",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": [
+        "--dart-define", "SUPABASE_URL=https://vxpujxdgrzgyihuhxsew.supabase.co",
+        "--dart-define", "SUPABASE_PUBLISHABLE_KEY=sb_anon_YOUR_ACTUAL_KEY_HERE"
+      ]
+    }
+  ]
+}
